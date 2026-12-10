@@ -22,12 +22,15 @@ ends. Dressed with the phase `iⁿ`, they diagonalize the current operator `J`: 
 - `currentEigenstate` : the current eigenstate with quantum number `k`.
 - `current_currentEigenstate` : `J ψ_k = 2 a t cos (k π / (N + 1)) ψ_k`.
 - `norm_sq_currentEigenstate` : `‖ψ_k‖² = (N + 1) / 2` for `1 ≤ k ≤ N`.
+- `currentEigenvalue_one_sub_currentEigenvalue_two_of_N_eq_four` : on four sites the two
+  largest currents differ by exactly `a t`.
 
 ## iii. Table of contents
 
 - A. The current eigenstates
 - B. The eigenvalue equation
 - C. The norm
+- D. The spacing of the two largest currents on four sites
 
 ## iv. References
 
@@ -175,6 +178,25 @@ lemma norm_sq_currentEigenstate {k : ℕ} (hk : 1 ≤ k) (hkN : k ≤ T.N) :
     (fun j : ℕ => Real.sin ((j + 1) * (k * Real.pi / (T.N + 1))) ^ 2),
     ← sum_sin_sq T hk hkN, Finset.sum_range_succ']
   simp
+
+/-!
+
+## D. The spacing of the two largest currents on four sites
+
+-/
+
+/-- On four sites the two largest currents differ by exactly `a t`:
+`2 a t (cos (π / 5) - cos (2 π / 5)) = a t`, since `cos (π / 5) = (1 + √5) / 4`
+(`Real.cos_pi_div_five`) and `cos (2 π / 5) = (√5 - 1) / 4`. -/
+lemma currentEigenvalue_one_sub_currentEigenvalue_two_of_N_eq_four (hN : T.N = 4) :
+    T.currentEigenvalue 1 - T.currentEigenvalue 2 = T.a * T.t := by
+  have h5 : (T.N : ℝ) + 1 = 5 := by rw [hN]; norm_num
+  have h1 : ((1 : ℕ) : ℝ) * Real.pi / 5 = Real.pi / 5 := by push_cast; ring
+  have h2 : ((2 : ℕ) : ℝ) * Real.pi / 5 = 2 * (Real.pi / 5) := by push_cast; ring
+  rw [currentEigenvalue, currentEigenvalue, h5, h1, h2, Real.cos_two_mul, Real.cos_pi_div_five]
+  ring_nf
+  rw [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
+  ring
 
 end TightBindingChain
 end CondensedMatter
